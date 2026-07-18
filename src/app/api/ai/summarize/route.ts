@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -13,10 +13,10 @@ Bullet points of important discussion points.
 A checklist ("- [ ] ...") of concrete tasks and who they're assigned to, if mentioned.`;
 
 export async function POST(req: NextRequest) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "Aila AI is not configured. Set ANTHROPIC_API_KEY on the server." },
+      { error: "Aila AI is not configured. Set OPENAI_API_KEY on the server." },
       { status: 503 }
     );
   }
@@ -29,14 +29,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing transcript." }, { status: 400 });
   }
 
-  const anthropic = new Anthropic({ apiKey });
+  const openai = new OpenAI({ apiKey });
 
   try {
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-5",
+    const response = await openai.chat.completions.create({
+      model: process.env.OPENAI_MODEL || "gpt-4o",
       max_tokens: 1024,
-      system: SUMMARY_PROMPT,
       messages: [
+        { role: "system", content: SUMMARY_PROMPT },
         {
           role: "user",
           content: `Meeting title: ${title ?? "Untitled"}\n\nTranscript:\n${transcript}`,
@@ -44,12 +44,8 @@ export async function POST(req: NextRequest) {
       ],
     });
 
-    const text = response.content
-      .filter((block): block is Anthropic.TextBlock => block.type === "text")
-      .map((block) => block.text)
-      .join("\n");
-
-    return NextResponse.json({ summary: text });
+    const summary = response.choices[0]?.message?.content ?? "";
+    return NextResponse.json({ summary });
   } catch (err) {
     console.error("Aila AI summarize error", err);
     return NextResponse.json({ error: "Aila AI failed to summarize. Please try again." }, { status: 502 });

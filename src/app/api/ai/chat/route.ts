@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -8,10 +8,10 @@ You help members inside servers, private chats, and meetings with: answering que
 Be concise, friendly, and professional. Use markdown formatting sparingly (short lists, code blocks when relevant).`;
 
 export async function POST(req: NextRequest) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "Aila AI is not configured. Set ANTHROPIC_API_KEY on the server." },
+      { error: "Aila AI is not configured. Set OPENAI_API_KEY on the server." },
       { status: 503 }
     );
   }
@@ -23,22 +23,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing messages." }, { status: 400 });
   }
 
-  const anthropic = new Anthropic({ apiKey });
+  const openai = new OpenAI({ apiKey });
 
   try {
-    const response = await anthropic.messages.create({
-      model: "claude-sonnet-5",
+    const response = await openai.chat.completions.create({
+      model: process.env.OPENAI_MODEL || "gpt-4o",
       max_tokens: 1024,
-      system: SYSTEM_PROMPT,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
     });
 
-    const text = response.content
-      .filter((block): block is Anthropic.TextBlock => block.type === "text")
-      .map((block) => block.text)
-      .join("\n");
-
-    return NextResponse.json({ reply: text });
+    const reply = response.choices[0]?.message?.content ?? "";
+    return NextResponse.json({ reply });
   } catch (err) {
     console.error("Aila AI chat error", err);
     return NextResponse.json({ error: "Aila AI failed to respond. Please try again." }, { status: 502 });

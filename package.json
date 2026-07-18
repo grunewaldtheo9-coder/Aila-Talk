@@ -14,7 +14,7 @@
   "dependencies": {
     "@livekit/components-react": "^2.6.7",
     "@livekit/components-styles": "^1.1.4",
-    "@anthropic-ai/sdk": "^0.32.1",
+    "openai": "^4.71.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "firebase": "^11.0.2",

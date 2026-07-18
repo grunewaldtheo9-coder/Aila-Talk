@@ -10,7 +10,7 @@ Next.js, Firebase, Stream Chat, and LiveKit.
 - **Auth & data:** Firebase Authentication + Firestore
 - **Messaging:** Stream Chat (servers, DMs, threads, reactions, attachments, typing/presence)
 - **Voice & video:** LiveKit (voice channels, video meetings, screen share, Top Secret rooms)
-- **AI:** Aila AI, powered by Claude (Anthropic API) — chat assistant, meeting summaries, notes
+- **AI:** Aila AI, powered by ChatGPT (OpenAI API) — chat assistant, meeting summaries, notes
 
 ## Getting started
 
@@ -31,8 +31,9 @@ See `.env.example` for the full list. You need:
    without it, `/api/stream/token` and `/api/livekit/token` return 503.
 3. **Stream Chat** — API key/secret from your Stream dashboard.
 4. **LiveKit** — WebSocket URL, API key, and secret from your LiveKit Cloud project.
-5. **Anthropic** (`ANTHROPIC_API_KEY`) — for the Aila AI assistant. Without it, `/api/ai/*` return 503
-   and the assistant UI shows a friendly "not configured" message.
+5. **OpenAI** (`OPENAI_API_KEY`, optional `OPENAI_MODEL` — defaults to `gpt-4o`) — for the Aila AI
+   assistant. Without it, `/api/ai/*` return 503 and the assistant UI shows a friendly "not
+   configured" message.
 
 **Never commit `.env.local`.** It's gitignored. Only placeholders belong in `.env.example` /
 version control.
@@ -79,12 +80,12 @@ COMMUNITY / PRIVATE categories and channels (`announcements`, `rules`, `programm
   re-derives the room and access rules from Firestore itself (server membership, channel
   `isTopSecret`/`allowedUserIds`, or meeting participant list) rather than trusting anything the
   client sends, so a client can't grant itself access to a Top Secret room by editing a request.
-- **Aila AI** (`src/components/ai`, `src/app/api/ai`) — a Claude-backed assistant reachable from any
+- **Aila AI** (`src/components/ai`, `src/app/api/ai`) — a ChatGPT-backed assistant reachable from any
   server channel, DM, or meeting via "Ask Aila AI"; conversation history is stored per-user in
   Firestore. Meeting notes can be summarized into a structured summary + action items.
 - **Security** — Firestore rules scope reads/writes to server membership and ownership; the
   Firebase Admin SDK verifies ID tokens server-side before issuing any Stream/LiveKit token; secrets
-  (Stream secret, LiveKit secret, Anthropic key, service account) are server-only environment
+  (Stream secret, LiveKit secret, OpenAI key, service account) are server-only environment
   variables and are never sent to the browser.
 
 ## Known simplifications

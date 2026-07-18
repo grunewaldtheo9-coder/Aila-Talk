@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Imported by direct file path — @livekit/components-styles' package.json "exports"
+   map isn't resolvable through webpack's css-loader condition set for bare imports. */
+@import "../../node_modules/@livekit/components-styles/dist/general/index.css";
+
+html,
+body {
+  height: 100%;
+  background-color: #0e0f13;
+  color: #e7e8ec;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #35374280 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #35374280;
+  border-radius: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.str-chat {
+  --str-chat__primary-color: #6e56f8;
+  --str-chat__background-color: transparent;
+}

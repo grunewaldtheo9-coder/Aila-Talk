@@ -1,0 +1,15 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "firebasestorage.googleapis.com" },
+      { protocol: "https", hostname: "*.stream-io-cdn.com" },
+      { protocol: "https", hostname: "getstream.io" },
+      { protocol: "https", hostname: "api.dicebear.com" },
+    ],
+  },
+};
+
+module.exports = nextConfig;

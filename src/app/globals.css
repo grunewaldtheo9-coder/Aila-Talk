@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-aila-border;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-aila-bg text-aila-text antialiased;
+  }
+}
+
+.aila-chat-theme {
+  --str-chat__primary-color: #5865f2;
+  --str-chat__active-primary-color: #4752c4;
+  --str-chat__surface-color: #12141c;
+  --str-chat__secondary-surface-color: #181b25;
+  --str-chat__primary-surface-color: #1f2330;
+  --str-chat__border-radius-circle: 999px;
+  height: 100%;
+}
+.aila-chat-theme .str-chat {
+  height: 100%;
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #262b3a;
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: #333a4d;
+  }
+}

@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isServerMember(serverId) {
+      return isSignedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/servers/$(serverId)).data.memberIds;
+    }
+
+    function memberRoles(serverId) {
+      return get(/databases/$(database)/documents/servers/$(serverId)/members/$(request.auth.uid)).data.roles;
+    }
+
+    function hasElevatedRole(serverId) {
+      let roles = memberRoles(serverId);
+      return isSignedIn() && ('owner' in roles || 'administrator' in roles || 'moderator' in roles);
+    }
+
+    function isServerOwnerOrAdmin(serverId) {
+      let roles = memberRoles(serverId);
+      return isSignedIn() && ('owner' in roles || 'administrator' in roles);
+    }
+
+    // -----------------------------------------------------------------------
+    // Users
+    // -----------------------------------------------------------------------
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isSelf(uid);
+      allow update: if isSelf(uid);
+      allow delete: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // Servers
+    // -----------------------------------------------------------------------
+    match /servers/{serverId} {
+      allow read: if isServerMember(serverId);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isServerOwnerOrAdmin(serverId) ||
+        (isServerMember(serverId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds']));
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      match /members/{memberId} {
+        allow read: if isServerMember(serverId);
+        allow create: if isSignedIn() && (isSelf(memberId) || isServerOwnerOrAdmin(serverId));
+        allow update: if isServerOwnerOrAdmin(serverId);
+        allow delete: if isServerOwnerOrAdmin(serverId) || isSelf(memberId);
+      }
+
+      match /categories/{categoryId} {
+        allow read: if isServerMember(serverId);
+        allow write: if hasElevatedRole(serverId);
+      }
+
+      match /channels/{channelId} {
+        allow read: if isServerMember(serverId);
+        allow write: if hasElevatedRole(serverId);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Friends
+    // -----------------------------------------------------------------------
+    match /friends/{relationshipId} {
+      allow read: if isSignedIn() &&
+        (resource.data.requesterId == request.auth.uid || resource.data.addresseeId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.requesterId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.addresseeId == request.auth.uid;
+      allow delete: if isSignedIn() &&
+        (resource.data.requesterId == request.auth.uid || resource.data.addresseeId == request.auth.uid);
+    }
+
+    // -----------------------------------------------------------------------
+    // Notifications
+    // -----------------------------------------------------------------------
+    match /notifications/{notificationId} {
+      allow read, update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn();
+    }
+
+    // -----------------------------------------------------------------------
+    // Meetings
+    // -----------------------------------------------------------------------
+    match /meetings/{meetingId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow create: if isSignedIn() && request.auth.uid in request.resource.data.participantIds;
+      allow update: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow delete: if isSignedIn() && resource.data.hostId == request.auth.uid;
+    }
+
+    // -----------------------------------------------------------------------
+    // Aila AI history
+    // -----------------------------------------------------------------------
+    match /aiHistory/{entryId} {
+      allow read, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}
